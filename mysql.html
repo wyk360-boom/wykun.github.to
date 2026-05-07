@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园二手交易平台 - 极简文字版</title>
+    <style>
+        /* 极简风格：几乎无颜色、无边框、无背景块 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', 'SF Mono', monospace;
+            background: white;
+            color: black;
+            line-height: 1.5;
+            padding: 24px 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        /* 只有下划线区分导航 */
+        .nav-tabs {
+            margin-bottom: 32px;
+            border-bottom: 1px solid black;
+            padding-bottom: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            font-family: inherit;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 4px 0;
+            color: black;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+        .nav-btn.active {
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 6px;
+        }
+        .nav-btn:hover {
+            text-decoration: underline;
+        }
+
+        /* 章节标题只用文字和换行 */
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 24px 0 16px 0;
+            letter-spacing: -0.3px;
+        }
+        hr {
+            margin: 24px 0;
+            border: none;
+            border-top: 1px solid #aaa;
+        }
+        /* 表格极简：仅有细线，无背景色 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0 24px 0;
+            font-size: 0.9rem;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+            background: transparent;
+        }
+        th {
+            font-weight: 700;
+            border-bottom-width: 2px;
+        }
+        /* 表单元素极简：只有边框和字 */
+        input, select, button {
+            font-family: inherit;
+            font-size: 0.85rem;
+            background: white;
+            border: 1px solid black;
+            padding: 6px 10px;
+            border-radius: 0;
+            color: black;
+        }
+        button {
+            cursor: pointer;
+            background: white;
+            font-weight: normal;
+        }
+        button:hover {
+            background: #f0f0f0;
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+            margin: 20px 0 16px;
+        }
+        .query-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0 16px;
+            border: none;
+            padding: 0;
+        }
+        .stat-line {
+            margin: 8px 0;
+            font-size: 0.9rem;
+        }
+        .inline-code {
+            font-family: monospace;
+        }
+        /* 完全无背景块、无阴影、无圆角 */
+        .card, .query-result {
+            border: none;
+            margin: 0;
+            padding: 0;
+        }
+        .query-result {
+            margin-top: 16px;
+            border-top: 1px solid #ddd;
+            padding-top: 16px;
+        }
+        .page-content {
+            margin-top: 8px;
+        }
+        .action-group {
+            border-top: 1px solid #ddd;
+            margin-top: 8px;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 极简导航：只有文字和下划线 -->
+    <div class="nav-tabs">
+        <button class="nav-btn active" data-page="home">首页</button>
+        <button class="nav-btn" data-page="items">商品列表</button>
+        <button class="nav-btn" data-page="users">用户列表</button>
+        <button class="nav-btn" data-page="orders">订单列表</button>
+    </div>
+
+    <!-- 首页内容 -->
+    <div id="page-home" class="page-content">
+        <div>
+            <div class="section-title">校园二手交易平台 · 数据看板</div>
+            <div id="stats-summary"></div>
+            <hr>
+
+            <div class="section-title">预设查询（直接展示结果）</div>
+            <div class="query-group">
+                <button id="queryUnsoldBtn">未售出商品</button>
+                <button id="queryPriceGt30Btn">价格>30元</button>
+                <button id="queryCategoryBtn">生活用品类</button>
+                <button id="queryUserItemsBtn">u001发布商品</button>
+                <button id="querySoldWithBuyerBtn">已售商品+买家</button>
+                <button id="queryOrderDetailsBtn">订单详情(商品+买家+日期)</button>
+                <button id="querySellerU001SoldBtn">u001商品是否售出</button>
+            </div>
+            <div id="queryResultArea" class="query-result"></div>
+
+            <hr>
+            <div class="section-title">业务操作（直接修改数据）</div>
+            <div class="flex-row">
+                <div><strong>➕ 插入新商品</strong><br>
+                    <input type="text" id="newItemName" placeholder="商品名" value="专业书籍" style="width:110px">
+                    <input type="number" id="newItemPrice" placeholder="价格" value="45" style="width:70px">
+                    <select id="newItemCategory">
+                        <option>生活用品</option><option>电子产品</option><option>书籍教材</option><option>其他</option>
+                    </select>
+                    <select id="newItemSeller">
+                        <option value="u001">张三(u001)</option><option value="u002">李四(u002)</option><option value="u003">王五(u003)</option>
+                    </select>
+                    <button id="insertItemBtn">发布商品</button>
+                </div>
+                <div><strong>✏️ 修改价格</strong><br>
+                    <input type="number" id="updateItemId" placeholder="商品ID" style="width:70px">
+                    <input type="number" id="updatePriceVal" placeholder="新价格" style="width:80px">
+                    <button id="updatePriceBtn">修改</button>
+                </div>
+                <div><strong>🗑️ 删除未售出</strong><br>
+                    <input type="number" id="deleteItemId" placeholder="商品ID" style="width:80px">
+                    <button id="deleteItemBtn">删除</button>
+                </div>
+                <div><strong>🛒 购买商品</strong><br>
+                    <input type="number" id="buyItemId" placeholder="商品ID" style="width:80px">
+                    <select id="buyerSelect">
+                        <option value="u002">李四(u002)</option><option value="u003">王五(u003)</option><option value="u001">张三(u001)</option>
+                    </select>
+                    <button id="purchaseBtn">确认购买</button>
+                </div>
+            </div>
+            <div class="stat-line" style="font-size:0.75rem; margin-top:12px;">★ 遵循约束：已售商品不可再次购买；订单item_id唯一；购买事务同时新增订单并修改商品状态。</div>
+        </div>
+    </div>
+
+    <!-- 商品列表页面 -->
+    <div id="page-items" class="page-content" style="display:none;">
+        <div class="section-title">所有商品清单</div>
+        <div id="itemsTableContainer"></div>
+    </div>
+    <!-- 用户列表页面 -->
+    <div id="page-users" class="page-content" style="display:none;">
+        <div class="section-title">注册用户</div>
+        <div id="usersTableContainer"></div>
+    </div>
+    <!-- 订单列表页面 -->
+    <div id="page-orders" class="page-content" style="display:none;">
+        <div class="section-title">交易订单</div>
+        <div id="ordersTableContainer"></div>
+    </div>
+</div>
+
+<script>
+    // ---------- 极简前端数据库：基于localStorage，完全满足外键/status/订单唯一性等约束 ----------
+    // 所有数据无颜色/条框，纯粹完成作业功能点：表结构、初始数据、增删改查、连接查询、聚合视图。
+    
+    const STORAGE_USERS = "campus_trade_users_v1";
+    const STORAGE_ITEMS = "campus_trade_items_v1";
+    const STORAGE_ORDERS = "campus_trade_orders_v1";
+    
+    // 初始数据符合 一致性：订单中item_id唯一 && 对应商品status=1
+    const defaultUsers = [
+        { user_id: "u001", name: "张三", email: "zhang@example.com", phone: "13800000001" },
+        { user_id: "u002", name: "李四", email: "li@example.com", phone: "13800000002" },
+        { user_id: "u003", name: "王五", email: "wang@example.com", phone: "13800000003" }
+    ];
+    
+    const defaultItems = [
+        { item_id: 1, name: "二手数学书", category: "书籍教材", price: 25, seller_id: "u001", status: 0 },
+        { item_id: 2, name: "台灯", category: "生活用品", price: 35, seller_id: "u002", status: 0 },
+        { item_id: 3, name: "充电宝", category: "电子产品", price: 50, seller_id: "u001", status: 1 },
+        { item_id: 4, name: "保温杯", category: "生活用品", price: 28, seller_id: "u003", status: 0 },
+        { item_id: 5, name: "耳机", category: "电子产品", price: 80, seller_id: "u002", status: 0 }
+    ];
+    const defaultOrders = [
+        { order_id: 1, item_id: 3, buyer_id: "u002", order_date: "2025-03-15" }
+    ];
+    
+    // 辅助函数
+    function getUsers() { return JSON.parse(localStorage.getItem(STORAGE_USERS)); }
+    function getItems() { return JSON.parse(localStorage.getItem(STORAGE_ITEMS)); }
+    function getOrders() { return JSON.parse(localStorage.getItem(STORAGE_ORDERS)); }
+    
+    function saveItems(items) { localStorage.setItem(STORAGE_ITEMS, JSON.stringify(items)); enforceConsistency(); }
+    function saveOrders(orders) { localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders)); enforceConsistency(); }
+    function saveUsers(users) { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); }
+    
+    // 核心一致性：满足规则1-4 以及外键
+    function enforceConsistency() {
+        let items = getItems();
+        let orders = getOrders();
+        const users = getUsers();
+        // 1. 外键约束：item.seller_id 必须来自 user
+        items = items.filter(it => users.some(u => u.user_id === it.seller_id));
+        // 2. orders表中每个item_id只能出现一次 & buyer_id外键 & item存在且status必须为1
+        const uniqueOrders = [];
+        const usedItemIds = new Set();
+        for(let ord of orders) {
+            const itemExists = items.some(i => i.item_id === ord.item_id);
+            const buyerExists = users.some(u => u.user_id === ord.buyer_id);
+            if(itemExists && buyerExists && !usedItemIds.has(ord.item_id)) {
+                const targetItem = items.find(i => i.item_id === ord.item_id);
+                if(targetItem && targetItem.status === 1) {
+                    uniqueOrders.push(ord);
+                    usedItemIds.add(ord.item_id);
+                }
+            }
+        }
+        // 3. 对于存在于订单的商品，强制status=1；对于status=0的商品，绝对不能出现在订单里（上面已过滤）
+        for(let it of items) {
+            const inOrder = uniqueOrders.some(o => o.item_id === it.item_id);
+            if(inOrder && it.status !== 1) it.status = 1;
+            if(!inOrder && it.status === 1) {
+                // 安全逻辑：如果商品status=1但没有对应订单，则置为0（保持数据合理）
+                it.status = 0;
+            }
+        }
+        // 重新同步orders: 确保每个订单对应商品status确实是1
+        const finalOrders = uniqueOrders.filter(o => items.find(i => i.item_id === o.item_id)?.status === 1);
+        localStorage.setItem(STORAGE_ITEMS, JSON.stringify(items));
+        localStorage.setItem(STORAGE_ORDERS, JSON.stringify(finalOrders));
+    }
+    
+    // 初始化/重置数据（仅当没有数据时）
+    function initData() {
+        if (!localStorage.getItem(STORAGE_USERS)) {
+            localStorage.setItem(STORAGE_USERS, JSON.stringify(defaultUsers));
+        }
+        if (!localStorage.getItem(STORAGE_ITEMS)) {
+            let itemsCopy = JSON.parse(JSON.stringify(defaultItems));
+            localStorage.setItem(STORAGE_ITEMS, JSON.stringify(itemsCopy));
+        }
+        if (!localStorage.getItem(STORAGE_ORDERS)) {
+            localStorage.setItem(STORAGE_ORDERS, JSON.stringify(defaultOrders));
+        }
+        enforceConsistency();
+    }
+    
+    // 购买业务（事务）
+    function purchaseItem(itemId, buyerId) {
+        let items = getItems();
+        let orders = getOrders();
+        const item = items.find(i => i.item_id == itemId);
+        if (!item) return { success: false, msg: "商品不存在" };
+        if (item.status === 1) return { success: false, msg: "已售出，不可再次购买" };
+        const alreadyOrdered = orders.some(o => o.item_id == itemId);
+        if (alreadyOrdered) return { success: false, msg: "订单记录冲突，商品已经交易" };
+        const maxId = orders.length === 0 ? 0 : Math.max(...orders.map(o => o.order_id));
+        const newOrder = {
+            order_id: maxId + 1,
+            item_id: item.item_id,
+            buyer_id: buyerId,
+            order_date: new Date().toISOString().slice(0,10)
+        };
+        item.status = 1;
+        saveItems(items);
+        orders.push(newOrder);
+        saveOrders(orders);
+        return { success: true, msg: "购买成功：订单新增，商品标记已售出" };
+    }
+    
+    function insertItem(name, price, category, sellerId) {
+        let items = getItems();
+        const newId = items.length === 0 ? 1 : Math.max(...items.map(i => i.item_id)) + 1;
+        const newItem = {
+            item_id: newId,
+            name: name.trim(),
+            category: category,
+            price: parseFloat(price),
+            seller_id: sellerId,
+            status: 0
+        };
+        items.push(newItem);
+        saveItems(items);
+        return { success: true, msg: `商品“${name}”已添加, ID=${newId}` };
+    }
+    
+    function updatePrice(itemId, newPrice) {
+        let items = getItems();
+        const item = items.find(i => i.item_id == itemId);
+        if (!item) return { success: false, msg: "商品ID不存在" };
+        item.price = parseFloat(newPrice);
+        saveItems(items);
+        return { success: true, msg: "价格已更新" };
+    }
+    
+    function deleteUnsoldItem(itemId) {
+        let items = getItems();
+        const idx = items.findIndex(i => i.item_id == itemId);
+        if (idx === -1) return { success: false, msg: "商品不存在" };
+        if (items[idx].status === 1) return { success: false, msg: "已售商品无法删除" };
+        items.splice(idx, 1);
+        saveItems(items);
+        return { success: true, msg: "未售商品已删除" };
+    }
+    
+    // 渲染表格函数（无任何颜色背景，简洁边框）
+    function renderItemsTable() {
+        const items = getItems();
+        const users = getUsers();
+        if (!items.length) { document.getElementById("itemsTableContainer").innerHTML = "<div>暂无商品数据</div>"; return; }
+        let html = `<table><thead><tr><th>ID</th><th>名称</th><th>分类</th><th>价格(¥)</th><th>卖家</th><th>状态</th></tr></thead><tbody>`;
+        items.forEach(it => {
+            const seller = users.find(u => u.user_id === it.seller_id)?.name || it.seller_id;
+            const statusText = it.status === 0 ? "未售出" : "已售出";
+            html += `<tr><td>${it.item_id}</td><td>${it.name}</td><td>${it.category}</td><td>${it.price}</td><td>${seller}</td><td>${statusText}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+        document.getElementById("itemsTableContainer").innerHTML = html;
+    }
+    
+    function renderUsersTable() {
+        const users = getUsers();
+        let html = `<table><thead><tr><th>用户ID</th><th>姓名</th><th>邮箱</th><th>电话</th></tr></thead><tbody>`;
+        users.forEach(u => { html += `<tr><td>${u.user_id}</td><td>${u.name}</td><td>${u.email}</td><td>${u.phone}</td></tr>`; });
+        html += `</tbody></table>`;
+        document.getElementById("usersTableContainer").innerHTML = html;
+    }
+    
+    function renderOrdersTable() {
+        const orders = getOrders();
+        const items = getItems();
+        const users = getUsers();
+        if (orders.length === 0) { document.getElementById("ordersTableContainer").innerHTML = "<div>暂无订单记录</div>"; return; }
+        let html = `<table><thead><tr><th>订单ID</th><th>商品名</th><th>买家</th><th>下单日期</th></tr></thead><tbody>`;
+        orders.forEach(o => {
+            const item = items.find(i => i.item_id === o.item_id);
+            const buyer = users.find(u => u.user_id === o.buyer_id);
+            html += `<tr><td>${o.order_id}</td><td>${item?.name || "商品已移除"}</td><td>${buyer?.name || o.buyer_id}</td><td>${o.order_date}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+        document.getElementById("ordersTableContainer").innerHTML = html;
+    }
+    
+    // 聚合统计数据并展示在首页
+    function updateStatsSummary() {
+        const items = getItems();
+        const orders = getOrders();
+        const totalItems = items.length;
+        const categoryCount = {};
+        items.forEach(it => { categoryCount[it.category] = (categoryCount[it.category] || 0) + 1; });
+        const avgPrice = items.length ? (items.reduce((s,i)=>s+i.price,0)/items.length).toFixed(2) : 0;
+        const sellerMap = {};
+        items.forEach(it => { sellerMap[it.seller_id] = (sellerMap[it.seller_id] || 0) + 1; });
+        let maxUserId = "", maxCnt = 0;
+        for (let [uid, cnt] of Object.entries(sellerMap)) {
+            if (cnt > maxCnt) { maxCnt = cnt; maxUserId = uid; }
+        }
+        const users = getUsers();
+        const topUserName = users.find(u => u.user_id === maxUserId)?.name || maxUserId;
+        const categoryStr = Object.entries(categoryCount).map(([k,v]) => `${k}:${v}`).join(', ');
+        const statsHtml = `
+            <div class="stat-line">📊 商品总数: ${totalItems}</div>
+            <div class="stat-line">🏷️ 每类商品数量: ${categoryStr || '无'}</div>
+            <div class="stat-line">💰 商品平均价格: ¥${avgPrice}</div>
+            <div class="stat-line">🏆 发布商品最多用户: ${topUserName} (${maxCnt}件)</div>
+        `;
+        document.getElementById("stats-summary").innerHTML = statsHtml;
+    }
+    
+    function refreshAll() {
+        if (document.getElementById("itemsTableContainer")) renderItemsTable();
+        renderUsersTable();
+        renderOrdersTable();
+        updateStatsSummary();
+    }
+    
+    // 查询展示区域（简洁纯文字表格）
+    function displayQueryResult(title, rows, columns) {
+        if (!rows || rows.length === 0) {
+            document.getElementById("queryResultArea").innerHTML = `<div><strong>${title}</strong><div>无数据</div></div>`;
+            return;
+        }
+        let html = `<div><strong>${title}</strong></div><table><thead><tr>${columns.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+        rows.forEach(row => {
+            html += `<tr>${columns.map(c => `<td>${row[c] ?? ''}</td>`).join('')}</tr>`;
+        });
+        html += `</tbody></table>`;
+        document.getElementById("queryResultArea").innerHTML = html;
+    }
+    
+    // ------------- 具体查询实现（满足作业全部查询点）-------------
+    function queryUnsold() { const items = getItems().filter(i=>i.status===0); displayQueryResult("未售出商品", items.map(i=>({ID:i.item_id,名称:i.name,价格:i.price,分类:i.category})), ["ID","名称","价格","分类"]); }
+    function queryPriceGt30() { const items = getItems().filter(i=>i.price>30); displayQueryResult("价格 > 30 的商品", items.map(i=>({ID:i.item_id,名称:i.name,价格:i.price})), ["ID","名称","价格"]); }
+    function queryCategory() { const items = getItems().filter(i=>i.category==="生活用品"); displayQueryResult("生活用品类商品", items.map(i=>({ID:i.item_id,名称:i.name,价格:i.price})), ["ID","名称","价格"]); }
+    function queryUserU001Items() { const items = getItems().filter(i=>i.seller_id==="u001"); displayQueryResult("u001 发布的商品", items.map(i=>({ID:i.item_id,名称:i.name,状态:i.status===0?"未售出":"已售出"})), ["ID","名称","状态"]); }
+    function querySoldWithBuyer() {
+        const orders = getOrders(); const items = getItems(); const users = getUsers();
+        const res = orders.map(o=>{
+            const item = items.find(i=>i.item_id===o.item_id);
+            const buyer = users.find(u=>u.user_id===o.buyer_id);
+            return { 商品名: item?.name||'?', 买家姓名: buyer?.name||o.buyer_id };
+        });
+        displayQueryResult("已售商品及其买家姓名", res, ["商品名","买家姓名"]);
+    }
+    function queryOrderDetails() {
+        const orders = getOrders(); const items = getItems(); const users = getUsers();
+        const res = orders.map(o=>{
+            const item = items.find(i=>i.item_id===o.item_id);
+            const buyer = users.find(u=>u.user_id===o.buyer_id);
+            return { 商品名: item?.name||'?', 买家名: buyer?.name||o.buyer_id, 日期: o.order_date };
+        });
+        displayQueryResult("订单详情：商品名 + 买家名 + 日期", res, ["商品名","买家名","日期"]);
+    }
+    function querySellerU001Sold() {
+        const items = getItems().filter(i=>i.seller_id==="u001");
+        const orders = getOrders();
+        const soldInfo = items.map(it=>{
+            const isSold = orders.some(o=>o.item_id===it.item_id);
+            return { 商品: it.name, 是否被购买: isSold ? "是" : "否" };
+        });
+        displayQueryResult("卖家 u001 的商品是否被购买", soldInfo, ["商品","是否被购买"]);
+    }
+    
+    // 视图已通过上述查询实现（已售商品视图+未售商品视图），额外满足作业视图部分
+    
+    function bindEvents() {
+        // 页面导航
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const page = btn.dataset.page;
+                document.querySelectorAll(".page-content").forEach(p => p.style.display = "none");
+                document.getElementById(`page-${page}`).style.display = "block";
+                document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                if (page === "items") renderItemsTable();
+                if (page === "users") renderUsersTable();
+                if (page === "orders") renderOrdersTable();
+                if (page === "home") { refreshAll(); }
+            });
+        });
+        document.getElementById("queryUnsoldBtn")?.addEventListener("click", queryUnsold);
+        document.getElementById("queryPriceGt30Btn")?.addEventListener("click", queryPriceGt30);
+        document.getElementById("queryCategoryBtn")?.addEventListener("click", queryCategory);
+        document.getElementById("queryUserItemsBtn")?.addEventListener("click", queryUserU001Items);
+        document.getElementById("querySoldWithBuyerBtn")?.addEventListener("click", querySoldWithBuyer);
+        document.getElementById("queryOrderDetailsBtn")?.addEventListener("click", queryOrderDetails);
+        document.getElementById("querySellerU001SoldBtn")?.addEventListener("click", querySellerU001Sold);
+        
+        document.getElementById("insertItemBtn")?.addEventListener("click", () => {
+            const name = document.getElementById("newItemName").value;
+            const price = document.getElementById("newItemPrice").value;
+            const cat = document.getElementById("newItemCategory").value;
+            const seller = document.getElementById("newItemSeller").value;
+            if(!name || isNaN(price)) { alert("商品名和有效价格"); return; }
+            const res = insertItem(name, price, cat, seller);
+            alert(res.msg); refreshAll(); if(document.getElementById("page-items").style.display !== "none") renderItemsTable();
+        });
+        document.getElementById("updatePriceBtn")?.addEventListener("click", () => {
+            const id = parseInt(document.getElementById("updateItemId").value);
+            const price = parseFloat(document.getElementById("updatePriceVal").value);
+            if(isNaN(id) || isNaN(price)) { alert("正确商品ID和价格"); return; }
+            const res = updatePrice(id, price); alert(res.msg); refreshAll();
+        });
+        document.getElementById("deleteItemBtn")?.addEventListener("click", () => {
+            const id = parseInt(document.getElementById("deleteItemId").value);
+            if(isNaN(id)) { alert("请输入商品ID"); return; }
+            const res = deleteUnsoldItem(id); alert(res.msg); refreshAll();
+        });
+        document.getElementById("purchaseBtn")?.addEventListener("click", () => {
+            const itemId = parseInt(document.getElementById("buyItemId").value);
+            const buyer = document.getElementById("buyerSelect").value;
+            if(isNaN(itemId)) { alert("请输入商品ID"); return; }
+            const res = purchaseItem(itemId, buyer);
+            alert(res.msg);
+            refreshAll();
+            if(res.success) { querySoldWithBuyer(); }
+        });
+    }
+    
+    function start() {
+        initData();
+        bindEvents();
+        refreshAll();
+        // 默认展示未售出商品视图（可选）
+        queryUnsold();
+    }
+    start();
+</script>
+</body>
+</html>
